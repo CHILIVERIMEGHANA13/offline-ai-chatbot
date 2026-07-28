@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\megha\OneDrive\Desktop\Offline Ai Chatbot\chatbot_app\build\windows\x64\CMakeFiles\66cd2b62bff82ce1379f82853ae63a40\INSTALL_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{A67FE4CB-9780-396E-B905-FA736F051369}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
