@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+chat.db
+
+# Flutter build files
+chatbot_app/build/
+chatbot_app/.dart_tool/
+chatbot_app/.flutter-plugins
+chatbot_app/.flutter-plugins-dependencies
+chatbot_app/.packages
+chatbot_app/windows/flutter/ephemeral/
+
+# General
+*.exe
+*.dll
+*.pdb
