@@ -5,7 +5,6 @@ import requests, sqlite3, datetime, hashlib
 app = Flask(__name__)
 CORS(app)
 
-# ---- Smart abbreviation expander ----
 EXPANSIONS = {
     "oops": "Object Oriented Programming concepts (Encapsulation, Inheritance, Polymorphism, Abstraction)",
     "oop": "Object Oriented Programming concepts (Encapsulation, Inheritance, Polymorphism, Abstraction)",
@@ -44,7 +43,7 @@ def expand_abbreviations(text):
 def init_db():
     conn = sqlite3.connect('chat.db')
     conn.execute('''CREATE TABLE IF NOT EXISTS messages
-        (id INTEGER PRIMARY KEY, role TEXT,
+        (id INTEGER PRIMARY KEY, user_email TEXT, role TEXT,
          content TEXT, timestamp TEXT)''')
     conn.execute('''CREATE TABLE IF NOT EXISTS users
         (id INTEGER PRIMARY KEY, name TEXT,
@@ -92,36 +91,35 @@ def login():
 def chat():
     data = request.json
     user_msg = data.get('message', '')
+    user_email = data.get('email', 'unknown')
 
-    # Expand abbreviations before sending to AI
     expanded_msg = expand_abbreviations(user_msg)
-
-    save_message('user', user_msg)
+    save_message(user_email, 'user', user_msg)
 
     response = requests.post(
         'http://localhost:11434/api/generate',
         json={"model": "phi",
-              "prompt": expanded_msg,
+              "prompt": f"You are a helpful AI assistant. Answer clearly and in detail. Question: {expanded_msg}",
               "stream": False}
     )
     bot_reply = response.json()['response']
-    save_message('assistant', bot_reply)
+    save_message(user_email, 'assistant', bot_reply)
     return jsonify({'reply': bot_reply})
 
 @app.route('/history', methods=['GET'])
 def history():
+    user_email = request.args.get('email', 'unknown')
     conn = sqlite3.connect('chat.db')
     rows = conn.execute(
-        'SELECT role, content, timestamp FROM messages'
-        ' ORDER BY id DESC LIMIT 50').fetchall()
+        'SELECT role, content, timestamp FROM messages WHERE user_email=?'
+        ' ORDER BY id DESC LIMIT 50', (user_email,)).fetchall()
     conn.close()
-    return jsonify([{'role':r[0],'content':r[1],
-                     'time':r[2]} for r in rows])
+    return jsonify([{'role':r[0],'content':r[1],'time':r[2]} for r in rows])
 
-def save_message(role, content):
+def save_message(user_email, role, content):
     conn = sqlite3.connect('chat.db')
-    conn.execute('INSERT INTO messages VALUES (?,?,?,?)',
-        (None, role, content,
+    conn.execute('INSERT INTO messages VALUES (?,?,?,?,?)',
+        (None, user_email, role, content,
          datetime.datetime.now().isoformat()))
     conn.commit()
     conn.close()
