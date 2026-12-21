@@ -27,6 +27,7 @@ EXPANSIONS = {
     "dc": "Digital Communications",
     "cd": "Compiler Design",
     "toc": "Theory of Computation",
+    "ide": "Integrated Development Environment (IDE) software tools",
 }
 
 def expand_abbreviations(text):
@@ -98,8 +99,8 @@ def chat():
 
     response = requests.post(
         'http://localhost:11434/api/generate',
-        json={"model": "phi",
-              "prompt": f"You are a helpful AI assistant. Answer clearly and in detail. Question: {expanded_msg}",
+        json={"model": "llama3.2",
+              "prompt": f"You are a helpful AI assistant. Answer the exact question asked, do not go off-topic. If asked about IDE, suggest software tools like Eclipse, IntelliJ IDEA, NetBeans etc. If asked about syntax, give code examples. Question: {expanded_msg}\nAnswer:",
               "stream": False}
     )
     bot_reply = response.json()['response']
